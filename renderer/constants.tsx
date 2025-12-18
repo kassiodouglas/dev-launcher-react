@@ -1,0 +1,55 @@
+import { Project, UserSettings } from './types';
+
+export const INITIAL_SETTINGS: UserSettings = {
+  username: 'Kássio Douglas',
+  role: 'Desenvolvedor',
+  avatarUrl: 'https://picsum.photos/200/200',
+  theme: 'dark',
+  securityEnabled: false,
+  hasCompletedOnboarding: true,
+};
+
+export const MOCK_PROJECTS: Project[] = [
+  {
+    id: '1',
+    environmentIds: ['default-env'],
+    name: 'Econômico Estacionamento (frontend)',
+    type: 'angular',
+    path: 'C:\\Users\\dev\\projects\\economico-estacionamento\\frontend',
+    port: 4200,
+    initCommand: 'ng serve',
+    customCommands: [{ id: 'c1', label: 'Build Prod', script: 'ng build --prod' }],
+    status: 'running',
+    currentBranch: 'main',
+    branches: ['main', 'develop', 'feature/login'],
+    logs: ['> Initializing watcher...', '> Building...', '> Server listening on port 4200'],
+  },
+  {
+    id: '2',
+    environmentIds: ['default-env'],
+    name: 'Econômico Estacionamento (backend)',
+    type: 'laravel',
+    path: 'C:\\Users\\dev\\projects\\economico-estacionamento\\backend',
+    port: 8000,
+    initCommand: 'php artisan serve',
+    customCommands: [{ id: 'c2', label: 'Migrate', script: 'php artisan migrate' }],
+    status: 'running',
+    currentBranch: 'develop',
+    branches: ['main', 'develop'],
+    logs: ['> Starting Laravel development server...', '> Listening on http://127.0.0.1:8000'],
+  },
+  {
+    id: '3',
+    environmentIds: ['default-env'],
+    name: 'BoilerPlate (front)',
+    type: 'react',
+    path: 'C:\\Users\\dev\\projects\\boilerplate\\app',
+    port: 3000,
+    initCommand: 'npm start',
+    customCommands: [],
+    status: 'stopped',
+    currentBranch: 'master',
+    branches: ['master', 'v2'],
+    logs: [],
+  },
+];

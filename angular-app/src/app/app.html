@@ -1,0 +1,118 @@
+<div class="flex h-screen w-screen bg-gray-50 dark:bg-dark-bg transition-colors duration-200">
+
+  <app-toast-container [toasts]="toasts" (onRemove)="removeToast($event)"></app-toast-container>
+
+  <app-confirm-modal
+    [isOpen]="modalConfig.isOpen"
+    [title]="modalConfig.title"
+    [message]="modalConfig.message"
+    [isDestructive]="modalConfig.isDestructive"
+    (onConfirm)="handleConfirmModal(modalConfig.action)"
+    (onCancel)="modalConfig.isOpen = false"
+  ></app-confirm-modal>
+
+  <!-- Login Placeholder -->
+  <div *ngIf="!isAuthenticated && settings.securityEnabled" class="flex items-center justify-center w-full h-full">
+      <div class="p-6 bg-white rounded shadow text-center">
+        <p class="mb-4">Login Component Placeholder</p>
+        <button (click)="isAuthenticated = true" class="px-4 py-2 bg-blue-500 text-white rounded">Entrar</button>
+      </div>
+  </div>
+
+  <ng-container *ngIf="isAuthenticated || !settings.securityEnabled">
+      <app-sidebar
+        [currentRoute]="currentRoute"
+        [user]="settings"
+        [environments]="environments"
+        [currentEnvironmentId]="currentEnvId"
+        (onNavigate)="handleNavigate($event)"
+        (onLogout)="handleLogout()"
+        (onChangeEnvironment)="handleChangeEnvironment($event)"
+        (onAddEnvironment)="handleAddEnvironment()"
+        (onDeleteEnvironment)="handleDeleteEnvironment($event)"
+      ></app-sidebar>
+
+      <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Header -->
+        <header class="px-8 py-6 flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3 animate-fade-up">
+               <ng-container [ngSwitch]="currentRoute">
+                   <span *ngSwitchCase="'dashboard'">Dashboard</span>
+                   <span *ngSwitchCase="'projects'">Gerenciar Projetos</span>
+                   <span *ngSwitchCase="'notes'">Anotações</span>
+                   <span *ngSwitchCase="'boilerplates'">Boilerplates</span>
+                   <span *ngSwitchCase="'settings'">Configurações</span>
+               </ng-container>
+
+               <span *ngIf="currentRoute === 'dashboard'" class="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-xs rounded-full font-medium">
+                   {{ getRunningProjectsCount() }} ativos
+               </span>
+            </h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1 animate-fade-up" style="animation-delay: 0.1s">
+                <ng-container [ngSwitch]="currentRoute">
+                   <span *ngSwitchCase="'dashboard'">Visão geral do ambiente de desenvolvimento</span>
+                   <span *ngSwitchCase="'projects'">Adicione ou edite seus projetos locais</span>
+                   <span *ngSwitchCase="'notes'">Gerencie seus documentos e anotações técnicas</span>
+                   <span *ngSwitchCase="'boilerplates'">Gerencie seus templates iniciais (zips)</span>
+                   <span *ngSwitchCase="'settings'">Preferências, Backup e Dados</span>
+                </ng-container>
+            </p>
+          </div>
+
+          <div *ngIf="currentRoute === 'dashboard'" class="bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-800 p-1 rounded-lg flex items-center">
+             <button
+                (click)="viewMode = 'list'"
+                class="p-2 rounded transition-colors"
+                [ngClass]="viewMode === 'list' ? 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white shadow-sm' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'"
+             >
+                 <lucide-icon [img]="List" [size]="20"></lucide-icon>
+             </button>
+             <button
+                (click)="viewMode = 'grid'"
+                class="p-2 rounded transition-colors"
+                [ngClass]="viewMode === 'grid' ? 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white shadow-sm' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'"
+             >
+                 <lucide-icon [img]="LayoutGrid" [size]="20"></lucide-icon>
+             </button>
+         </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto px-8 pb-32 animate-fade-up">
+           <div *ngIf="currentRoute === 'dashboard'">
+               <h2 class="text-xl mb-4 text-gray-700 dark:text-gray-300">Projetos no ambiente: {{ getCurrentEnvName() }}</h2>
+               <div class="grid gap-4" [ngClass]="viewMode === 'grid' ? 'grid-cols-3' : 'grid-cols-1'">
+                   <div *ngFor="let project of projects" class="p-4 bg-white dark:bg-dark-card rounded-lg shadow border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                       <div class="flex justify-between items-start">
+                           <div>
+                               <h3 class="font-bold text-gray-900 dark:text-white">{{ project.name }}</h3>
+                               <p class="text-sm text-gray-500">{{ project.path }}</p>
+                           </div>
+                           <span class="px-2 py-1 text-xs rounded-full uppercase font-bold"
+                                [ngClass]="{
+                                    'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': project.status === 'running',
+                                    'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300': project.status === 'stopped'
+                                }">
+                               {{ project.status }}
+                           </span>
+                       </div>
+                       <div class="mt-4 flex gap-2">
+                           <button class="px-3 py-1 bg-primary-600 text-white rounded hover:bg-primary-700 text-sm">Start</button>
+                           <button class="px-3 py-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm">Edit</button>
+                       </div>
+                   </div>
+                   <div *ngIf="projects.length === 0" class="text-gray-500 italic p-4 text-center bg-gray-50 dark:bg-white/5 rounded-lg border border-dashed border-gray-300 dark:border-gray-700">
+                        Nenhum projeto encontrado neste ambiente.
+                   </div>
+               </div>
+           </div>
+
+           <div *ngIf="currentRoute !== 'dashboard'" class="p-10 text-center text-gray-400 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-xl">
+               <p class="text-lg mb-2">Página em Construção</p>
+               <p class="text-sm">Componente: {{ currentRoute }}</p>
+           </div>
+        </div>
+      </main>
+  </ng-container>
+</div>

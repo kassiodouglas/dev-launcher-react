@@ -1,0 +1,7 @@
+{
+  "name": "DevLauncher",
+  "description": "A comprehensive project manager for local web development environments.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
